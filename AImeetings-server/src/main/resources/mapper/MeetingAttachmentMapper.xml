@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.eviltoxin.mapper.MeetingAttachmentMapper">
+
+    <select id="queryAttachments" resultType="com.eviltoxin.vo.MeetingAttachmentVO">
+        SELECT
+            ma.meeting_id AS meetingId,
+            ma.attachment_name AS attachmentName,
+            ma.attachment_size AS attachmentSize,
+            ma.upload_time AS uploadTime
+        FROM meeting_attachment ma
+        WHERE ma.meeting_id = #{meetingId}
+          AND ma.is_deleted = 0
+          AND EXISTS (
+            SELECT 1 FROM meeting m
+            WHERE m.meeting_id = #{meetingId}
+              AND m.user_id = #{userId}
+              AND m.is_deleted = 0
+          )
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO meeting_attachment (
+        attachment_id, meeting_id, attachment_name, attachment_size,
+        file_path, file_type, upload_time, is_deleted
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.attachmentId}, #{item.meetingId}, #{item.attachmentName},
+            #{item.attachmentSize}, #{item.filePath}, #{item.fileType},
+            #{item.uploadTime}, #{item.isDeleted}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

@@ -1,0 +1,91 @@
+# ========== Server配置 ==========
+server:
+  port: 8080
+
+# ========== Spring配置 ==========
+spring:
+  profiles:
+    active: dev # 激活的环境配置文件
+  main:
+    allow-circular-references: true # 允许循环依赖
+  datasource:
+    driver-class-name: ${datasource.driver-class-name}
+    url: jdbc:mysql://${datasource.host}:${datasource.port}/${datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${datasource.username}
+    password: ${datasource.password}
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisReactiveAutoConfiguration
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+
+# ========== Mybatis配置 ==========
+mybatis-plus:
+  global-config:
+    db-config:
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.eviltoxin.entity
+  configuration:
+    map-underscore-to-camel-case: true # 驼峰命名
+
+# ========== API文档配置 ==========
+springdoc:
+  api-docs:
+    enabled: ${springdoc.api-docs.enabled:false}
+    path: ${springdoc.api-docs.path:/v3/api-docs}
+  swagger-ui:
+    enabled: ${springdoc.swagger-ui.enabled:false}
+    path: ${springdoc.swagger-ui.path:/swagger-ui.html}
+
+knife4j:
+  enable: ${knife4j.enable:false}
+  setting:
+    language: ${knife4j.setting.language:zh_cn}
+
+# ========== 文件上传配置 ==========
+file:
+  upload:
+    audio-max-size: 209715200
+    attachment-max-size: 52428800
+    audio-allowed-types: mp3,wav,m4a
+    attachment-allowed-types: pdf,doc,docx,xlsx,txt
+    attachment-max-count: 5
+
+
+# ========== JWT配置 ==========
+jwt:
+  admin-secret: AdminAImeetingsSecretKeyForJWTTokenGenerationAndValidation
+  admin-expiration: 864000000
+  user-secret: UserAImeetingsSecretKeyForJWTTokenGenerationAndValidation
+  user-expiration: 864000000
+  white-list:
+    - /user/login
+    - /user/register
+    - /notification/stream
+    - /doc.html
+    - /swagger-ui.html
+    - /v3/api-docs/**
+    - /swagger-resources/**
+    - /webjars/**
+    - /favicon.ico
+
+## ========== 阿里云配置 ==========
+#aliyun:
+#  dashscope:
+#    api-key:
+#    model:
+#  oss:
+#    endpoint:
+#    access-key-id:
+#    access-key-secret:
+#    bucket-name:
+#
+## ========== DeepSeek 配置 ==========
+#deepseek:
+#  api-key: ${OPENAI_API_KEY}

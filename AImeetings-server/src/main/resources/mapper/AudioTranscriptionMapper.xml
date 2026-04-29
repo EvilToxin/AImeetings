@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.eviltoxin.mapper.AudioTranscriptionMapper">
+
+    <select id="getAudioTranscription" resultType="com.eviltoxin.vo.AudioTranscriptionVO">
+        SELECT
+            atm.transcription_content AS transcriptionContent,
+            atm.speakers AS speakers,
+            atm.transcription_status AS transcriptionStatus
+        FROM audio_transcription_minutes atm
+        JOIN meeting_audio ma ON atm.audio_id = ma.audio_id
+        JOIN meeting m ON ma.meeting_id = m.meeting_id
+        WHERE atm.audio_id = #{audioId}
+          AND atm.is_deleted = 0
+          AND ma.is_deleted = 0
+          AND m.is_deleted = 0
+          AND m.user_id = #{userId}
+    </select>
+
+    <update id="updateAudioTranscription">
+        UPDATE audio_transcription_minutes atm
+        JOIN meeting_audio ma ON atm.audio_id = ma.audio_id
+        JOIN meeting m ON ma.meeting_id = m.meeting_id
+        SET
+            atm.transcription_content = #{dto.transcriptionContent},
+            atm.speakers = #{dto.speakers},
+            atm.update_time = NOW()
+        WHERE atm.audio_id = #{dto.audioId}
+          AND atm.is_deleted = 0
+          AND ma.is_deleted = 0
+          AND m.is_deleted = 0
+          AND m.user_id = #{userId}
+    </update>
+
+</mapper>

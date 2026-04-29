@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.eviltoxin.mapper.MeetingAudioMapper">
+
+    <select id="queryAudio" resultType="com.eviltoxin.vo.MeetingAudioVO">
+        SELECT
+            ma.audio_id AS audioId,
+            ma.audio_name AS audioName,
+            ma.audio_size AS audioSize,
+            ma.upload_time AS uploadTime
+        FROM meeting_audio ma
+        WHERE ma.meeting_id = #{meetingId}
+          AND ma.is_deleted = 0
+          AND EXISTS (
+            SELECT 1 FROM meeting m
+            WHERE m.meeting_id = #{meetingId}
+              AND m.user_id = #{userId}
+              AND m.is_deleted = 0
+        )
+    </select>
+
+</mapper>

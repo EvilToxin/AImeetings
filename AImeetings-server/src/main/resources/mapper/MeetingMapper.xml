@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.eviltoxin.mapper.MeetingMapper">
+
+    <select id="selectMeetingPage" resultType="com.eviltoxin.vo.MeetingListVO">
+        SELECT
+            m.meeting_name AS meetingName,
+            ma.audio_name AS audioName,
+            COALESCE(att.attachment_count, 0) AS attachmentCount,
+            atm.transcription_status AS transcriptionStatus,
+            atm.minutes_status AS minutesStatus,
+            m.create_time AS createTime,
+
+            m.meeting_topic AS meetingTopic,
+            m.remark AS remark,
+
+            m.meeting_id AS meetingId,
+
+            ma.audio_id AS audioId
+        FROM meeting m
+        LEFT JOIN meeting_audio ma ON m.meeting_id = ma.meeting_id AND ma.is_deleted = 0
+        LEFT JOIN audio_transcription_minutes atm ON ma.audio_id = atm.audio_id AND atm.is_deleted = 0
+        LEFT JOIN (
+            SELECT meeting_id, COUNT(*) AS attachment_count
+            FROM meeting_attachment
+            WHERE is_deleted = 0
+            GROUP BY meeting_id
+        ) att ON m.meeting_id = att.meeting_id
+        <where>
+            m.is_deleted = 0
+            AND m.user_id = #{userId}
+            <if test="meetingName != null and meetingName != ''">
+                and m.meeting_name like concat('%',#{meetingName},'%')
+            </if>
+        </where>
+        ORDER BY m.create_time DESC
+    </select>
+
+</mapper>
